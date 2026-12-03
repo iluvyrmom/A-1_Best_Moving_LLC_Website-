@@ -1,0 +1,322 @@
+/* A-1 Best Moving — English and Español from one copy of every page (founder, 2026-12-03).
+ *
+ * The Spanish pages live at /es/ (home), /es/quote (booking) and /es/booking-success. Netlify serves the same
+ * page files there; this script swaps the words using the list below. One copy of each page, one word list,
+ * so the two languages never drift apart. Prices, phone numbers and rules stay exactly as written.
+ *
+ * Lines the founder hasn't confirmed as true are left out of the Spanish copy (see HIDE_ES) until he decides,
+ * rather than repeating them in a second language.
+ */
+(function () {
+  'use strict';
+  var path = location.pathname.replace(/\/+$/, '') || '/';
+  var onEs = path === '/es' || path.indexOf('/es/') === 0;
+  var remembered = '';
+  try { remembered = localStorage.getItem('a1-lang') || ''; } catch (e) { /* private mode */ }
+  // Stripe returns every customer to /booking-success; a Spanish customer keeps Spanish there.
+  var lang = onEs || (path === '/booking-success' && remembered === 'es') ? 'es' : 'en';
+  try { localStorage.setItem('a1-lang', lang); } catch (e) { /* private mode */ }
+  window.A1_LANG = lang;
+
+  var SPANISH_PAGES = { '/': '/es/', '/index.html': '/es/', '/quote': '/es/quote', '/quote.html': '/es/quote', '/booking-success': '/es/booking-success' };
+  function englishPath(p) { return p === '/es' ? '/' : p.replace(/^\/es/, '') || '/'; }
+
+  // ---- the language button: big enough to tap on a phone ----
+  function addSwitch() {
+    if (document.getElementById('a1-lang-switch')) return;
+    var a = document.createElement('a');
+    a.id = 'a1-lang-switch';
+    a.lang = lang === 'es' ? 'en' : 'es';
+    a.textContent = lang === 'es' ? 'English' : 'Español';
+    var here = englishPath(path);
+    // Keep the query (Stripe's payment reference on the confirmation page) when switching.
+    a.href = (lang === 'es' ? here : (SPANISH_PAGES[path] || '/es/')) + location.search + location.hash;
+    a.setAttribute('aria-label', lang === 'es' ? 'View this page in English' : 'Ver esta página en español');
+    a.style.cssText = 'position:fixed;top:12px;right:12px;z-index:9999;background:#111;color:#f5c542;border:2px solid #f5c542;' +
+      'border-radius:999px;padding:10px 18px;font:700 17px/1 Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.35)';
+    document.body.appendChild(a);
+  }
+
+  if (lang !== 'es') {
+    document.addEventListener('DOMContentLoaded', addSwitch);
+    return;
+  }
+
+  // ---- English → Spanish ----
+  var ES = {
+    // home
+    'A-1 Best Moving | Portland Moving Labor & Local Movers': 'A-1 Best Moving | Ayuda para mudanzas en Portland',
+    'A-1 Best Moving provides labor-only moving help in Portland, Oregon, for homes, apartments, and offices. Talk to Mason or request a move date online.':
+      'A-1 Best Moving ofrece mano de obra para mudanzas en Portland, Oregón: casas, apartamentos y oficinas. Hable con Mason o solicite su fecha de mudanza en línea.',
+    'A-1 Best Moving — talk to Mason and schedule your move': 'A-1 Best Moving — hable con Mason y programe su mudanza',
+    'A-1 Best Moving — serving Greater Portland. Talk to Mason, get your price now, and schedule your move.':
+      'A-1 Best Moving — al servicio de todo Portland. Hable con Mason, reciba su precio ahora y programe su mudanza.',
+    'Talk to Mason for a fast quote': 'Hable con Mason para una cotización rápida',
+    'Open the quick move booking calendar': 'Abrir el calendario para reservar su mudanza',
+    'Schedule your move': 'Programe su mudanza',
+    'Portland moving labor from A-1 Best Moving': 'Mano de obra para mudanzas en Portland con A-1 Best Moving',
+    'A-1 Best Moving provides labor-only moving help for homes, apartments, and offices across the Portland metro area. Our crews help with loading, unloading, furniture moving, packing, and same-day moves when available. You provide the rental truck; we provide the moving labor.':
+      'A-1 Best Moving ofrece mano de obra para mudanzas de casas, apartamentos y oficinas en toda el área metropolitana de Portland. Nuestro equipo carga, descarga, mueve muebles, ayuda a empacar y atiende mudanzas el mismo día cuando hay disponibilidad. Usted consigue el camión de alquiler y nosotros ponemos la mano de obra.',
+    'A-1 Best Moving links': 'Enlaces de A-1 Best Moving',
+    'View moving services': 'Ver servicios de mudanza',
+    'Request a move date': 'Solicitar fecha de mudanza',
+    'Call (971) 777-6660': 'Llame al (971) 777-6660',
+    // Mason chat
+    'Talk to Mason': 'Hable con Mason',
+    'Mason': 'Mason',
+    '● Online now': '● En línea ahora',
+    "Mute Mason's voice": 'Silenciar la voz de Mason',
+    'Close chat': 'Cerrar el chat',
+    'Type to Mason...': 'Escríbale a Mason...',
+    'Send': 'Enviar',
+    'Questions?': '¿Preguntas?',
+    'Ask Mason': 'Pregúntele a Mason',
+    'Tap the microphone to talk with Mason, or type below.': 'Toque el micrófono para hablar con Mason, o escriba abajo.',
+    'Listening… take your time. Mason replies when you pause.': 'Escuchando… tómese su tiempo. Mason responde cuando usted haga una pausa.',
+    'Mason is thinking…': 'Mason está pensando…',
+    'Mason is answering. The microphone turns back on when he finishes.': 'Mason está respondiendo. El micrófono se vuelve a activar cuando termine.',
+    'Tap the microphone whenever you’re ready to keep talking.': 'Toque el micrófono cuando quiera seguir hablando.',
+    'Tap the microphone to answer Mason.': 'Toque el micrófono para responderle a Mason.',
+    'To talk out loud, allow the microphone for this site. You can also type below.': 'Para hablar en voz alta, permita el micrófono en este sitio. También puede escribir abajo.',
+    'Type your message below to chat with Mason.': 'Escriba su mensaje abajo para conversar con Mason.',
+    'Voice input isn’t available in this browser — type your message instead': 'La voz no está disponible en este navegador; escriba su mensaje',
+    "Sorry, I'm having trouble connecting right now — mind trying again in a moment?": 'Estoy teniendo problemas de conexión en este momento. ¿Puede intentarlo de nuevo en un momento?',
+    'Choose an available date': 'Elija una fecha disponible',
+    'View available dates': 'Ver fechas disponibles',
+    'Close calendar': 'Cerrar el calendario',
+    // booking page
+    'Book Portland Moving Help | A-1 Best Moving': 'Reserve ayuda para su mudanza en Portland | A-1 Best Moving',
+    'Request Portland moving labor online. Choose a crew, select hours and an available date, and send your move details to A-1 Best Moving.':
+      'Solicite mano de obra para su mudanza en Portland en línea. Elija su equipo, las horas y una fecha disponible, y envíe los detalles a A-1 Best Moving.',
+    'Home': 'Inicio',
+    'Get My Free Estimate': 'Mi cotización gratis',
+    'Open menu': 'Abrir el menú',
+    '/ Get a Free Estimate': '/ Cotización gratis',
+    'Fast hourly booking': 'Reserva rápida por horas',
+    'Choose a crew. Mason handles the rest.': 'Elija su equipo. Mason se encarga del resto.',
+    'Choose your crew and hours, select your move day or days, and reserve securely. Mason handles the rest.':
+      'Elija su equipo y las horas, seleccione el día o los días de su mudanza y reserve de forma segura. Mason se encarga del resto.',
+    'A couple minutes': 'Un par de minutos',
+    'Pick your date': 'Elija su fecha',
+    'Fast confirmation': 'Confirmación rápida',
+    'Got it — a move coordinator will follow up within one business hour.': 'Listo: un coordinador de mudanzas le contactará dentro de una hora hábil.',
+    'Mason keeps it short, gives pricing directly to you, and answers questions while you request the job.':
+      'Mason va al grano, le da el precio directamente y responde sus preguntas mientras solicita el trabajo.',
+    'Labor only — customer provides the rental truck. Portland metro. Date and time are confirmed after crew availability is checked.':
+      'Solo mano de obra: el cliente consigue el camión de alquiler. Área metropolitana de Portland. La fecha y la hora se confirman después de revisar la disponibilidad del equipo.',
+    'Prefer to tap instead of talk? Use the quick booking form below.': '¿Prefiere tocar en vez de hablar? Use el formulario rápido de abajo.',
+    'Crew & hours': 'Equipo y horas',
+    'Move days': 'Días de mudanza',
+    'Route': 'Ruta',
+    'You': 'Sus datos',
+    "Don't fill this out if you're human:": 'Deje este campo vacío:',
+    'How much help do you want?': '¿Cuánta ayuda necesita?',
+    'Choose a crew and the number of hours you want to request. Mason gives the hourly rate directly to you.':
+      'Elija el equipo y cuántas horas quiere solicitar. Mason le da la tarifa por hora directamente.',
+    'Crew size': 'Tamaño del equipo',
+    '1 mover': '1 persona',
+    '2 movers': '2 personas',
+    '3 movers': '3 personas',
+    'How many hours?': '¿Cuántas horas?',
+    'Hours requested': 'Horas solicitadas',
+    '2 hours': '2 horas', '3 hours': '3 horas', '4 hours': '4 horas', '5 hours': '5 horas',
+    '6 hours': '6 horas', '7 hours': '7 horas', '8 hours': '8 horas',
+    'Moves of 2 or 3 hours need no deposit. For 4 hours or more, a $100 deposit for each move day holds your date and goes toward your final bill.':
+      'Las mudanzas de 2 o 3 horas no requieren depósito. Para 4 horas o más, un depósito de $100 por cada día de mudanza aparta su fecha y se aplica a su factura final.',
+    "When's your move?": '¿Cuándo es su mudanza?',
+    'Tap every move day you need. For moves of 4 hours or more, each day holds with a $100 deposit toward your final bill.':
+      'Toque cada día de mudanza que necesite. Para mudanzas de 4 horas o más, cada día se aparta con un depósito de $100 que se aplica a su factura final.',
+    'Previous month': 'Mes anterior',
+    'Next month': 'Mes siguiente',
+    'Available to request': 'Disponible para solicitar',
+    'Limited': 'Limitado',
+    'Unavailable': 'No disponible',
+    'Names and job details stay private. Paid dates appear only as unavailable.': 'Los nombres y detalles de cada trabajo son privados. Las fechas pagadas aparecen solo como no disponibles.',
+    'No move days selected yet': 'Aún no ha elegido días de mudanza',
+    'Checking selected move days…': 'Revisando los días elegidos…',
+    'Checking current availability…': 'Revisando la disponibilidad…',
+    'One selected day was taken. Please review the remaining move days.': 'Uno de los días elegidos ya se ocupó. Revise los días que quedan.',
+    'Choose a move day — exact availability is checked again before payment.': 'Elija un día de mudanza; la disponibilidad exacta se vuelve a revisar antes del pago.',
+    'Preferred start time': 'Hora de inicio preferida',
+    'Morning': 'Mañana', 'Afternoon': 'Tarde', 'Flexible': 'Flexible',
+    'Where are you moving?': '¿A dónde se muda?',
+    'A quick route and access check is enough for now.': 'Por ahora basta con revisar la ruta y el acceso.',
+    'Moving from': 'Se muda desde',
+    'e.g. Pearl District, Portland': 'p. ej., Pearl District, Portland',
+    'Moving to': 'Se muda a',
+    'e.g. Beaverton, OR': 'p. ej., Beaverton, OR',
+    'Getting in and out': 'Acceso',
+    'Ground floor': 'Planta baja', 'Stairs': 'Escaleras', 'Elevator': 'Elevador',
+    'Parking for the truck': 'Estacionamiento para el camión',
+    'Available': 'Disponible', 'Tight': 'Reducido', 'Not sure': 'No estoy seguro',
+    'Anything else we should know?': '¿Algo más que debamos saber?',
+    'Fragile items, a piano, tight hallways — whatever helps us plan.': 'Objetos frágiles, un piano, pasillos angostos: todo lo que nos ayude a planear.',
+    'Last step — where should we send it?': 'Último paso: ¿a dónde se lo enviamos?',
+    'Full name': 'Nombre completo',
+    'Jordan Reyes': 'María López',
+    'Phone number': 'Número de teléfono',
+    'Email address': 'Correo electrónico',
+    'you@email.com': 'usted@correo.com',
+    'Stripe will email your receipt. Your selected days are confirmed once payment is verified.': 'Stripe le enviará su recibo por correo. Sus días quedan confirmados en cuanto se verifique el pago.',
+    'Stripe will email your receipt. Your selected days are confirmed once payment is verified. The deposit goes toward your final bill and is non-refundable.':
+      'Stripe le enviará su recibo por correo. Sus días quedan confirmados en cuanto se verifique el pago. El depósito se aplica a su factura final y no es reembolsable.',
+    'Mason will confirm your day and crew with you shortly.': 'Mason confirmará pronto con usted el día y el equipo.',
+    '← Back': '← Atrás',
+    'Next →': 'Siguiente →',
+    'Pay Deposit & Reserve': 'Pagar depósito y reservar',
+    'Send My Request': 'Enviar mi solicitud',
+    'Sending your request…': 'Enviando su solicitud…',
+    'Request sent': 'Solicitud enviada',
+    'Opening secure checkout…': 'Abriendo el pago seguro…',
+    'Your request did not go through. Please try again in a moment.': 'Su solicitud no se envió. Intente de nuevo en un momento.',
+    'Secure payment could not be opened.': 'El pago seguro no se pudo abrir.',
+    'Secure payment could not be opened. Please try again.': 'El pago seguro no se pudo abrir. Intente de nuevo.',
+    'Payment was canceled. Your move days are not confirmed; you can review the form and try again.': 'El pago se canceló. Sus días aún están pendientes; puede revisar el formulario e intentarlo de nuevo.',
+    'Your information is used only to prepare your estimate. No spam, no third parties, no pressure — ever.':
+      'Usamos su información solo para preparar su cotización. Sin correo no deseado, sin terceros y sin presión.',
+    'Crew:': 'Equipo:', 'Hours:': 'Horas:', 'Move days:': 'Días de mudanza:', 'Deposit:': 'Depósito:', 'Access:': 'Acceso:', 'Route:': 'Ruta:',
+    'Not selected': 'Sin elegir',
+    'A-1 Best Moving LLC': 'A-1 Best Moving LLC',
+    'Company': 'Empresa',
+    'Hours': 'Horario',
+    'Get Started': 'Comenzar',
+    'Free Estimate': 'Cotización gratis',
+    '© 2026 A-1 Best Moving. All rights reserved.': '© 2026 A-1 Best Moving. Todos los derechos reservados.',
+    'Powered by Hurkl AI': 'Con tecnología de Hurkl AI',
+    // confirmation page
+    'Reservation Confirmation | A-1 Best Moving': 'Confirmación de reserva | A-1 Best Moving',
+    'Secure reservation': 'Reserva segura',
+    'Verifying your payment…': 'Verificando su pago…',
+    'This normally takes only a few seconds. Please keep this page open.': 'Normalmente toma unos segundos. Mantenga esta página abierta.',
+    'Stripe is emailing your A-1 Best Moving receipt to the address used at checkout.': 'Stripe le está enviando su recibo de A-1 Best Moving al correo que usó al pagar.',
+    'Back to A-1 Best Moving': 'Volver a A-1 Best Moving',
+    'Payment verified. Your move days are reserved.': 'Pago verificado. Sus días de mudanza están reservados.',
+    'A-1 Best Moving received your reservation deposit.': 'A-1 Best Moving recibió su depósito de reserva.',
+    'Payment received—confirmation is still processing.': 'Pago recibido; la confirmación sigue en proceso.',
+    'Stripe will email your receipt. Refresh this page in a moment to see the verified reservation.': 'Stripe le enviará su recibo. Actualice esta página en un momento para ver la reserva verificada.',
+    'We are still checking the confirmation.': 'Seguimos revisando la confirmación.',
+    'Do not pay again. Stripe will email your receipt if the payment succeeded.': 'No es necesario pagar de nuevo. Stripe le enviará su recibo si el pago se completó.',
+    'We could not identify this payment.': 'No pudimos identificar este pago.',
+    'Return to the booking form and try again.': 'Vuelva al formulario de reserva e intente de nuevo.',
+    'This reservation was not completed.': 'Esta reserva no se completó.',
+    'No move day was confirmed. Return to the booking form to try again.': 'No se confirmó ningún día de mudanza. Vuelva al formulario de reserva para intentarlo de nuevo.',
+    // menu words (these pages open in English for now)
+    'Services': 'Servicios', 'About': 'Nosotros', 'Contact': 'Contacto', 'About Us': 'Nosotros',
+    // what the customer's tap sends to Mason
+    'I would like a fast moving quote. Please walk me through it and keep it quick.': 'Quisiera una cotización rápida para mi mudanza. Guíeme paso a paso, por favor, y que sea breve.',
+    'I need a moving quote and want to schedule my move. Please walk me through it and keep it quick.': 'Necesito una cotización y quiero programar mi mudanza. Guíeme paso a paso, por favor, y que sea breve.',
+  };
+
+  // Not yet confirmed by the founder, so the Spanish copy leaves them out (the English page is unchanged).
+  var HIDE_ES = {
+    'Licensed, bonded & insured · OR Moving Permit #4471': true,
+    'Full-service residential and commercial moving, built around one idea: your belongings deserve to arrive exactly as they left.': true,
+    'Mon–Sat: 7am – 8pm': true, 'Sun: 9am – 5pm': true, '24/7 move-day support': true,
+  };
+
+  var MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var MONTHS_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  function months(s) {
+    // "December 19, 2026" reads "19 de diciembre de 2026" in Spanish.
+    s = s.replace(/\b(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (\d{4})\b/g,
+      function (_, mo, d, y) { return d + ' de ' + MONTHS_ES[MONTHS_EN.indexOf(mo)] + ' de ' + y; });
+    return s.replace(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/g, function (m) { return MONTHS_ES[MONTHS_EN.indexOf(m)]; });
+  }
+  // Text built from parts (counts, dates, amounts).
+  var PATTERNS = [
+    [/^(\d+) (day|days) selected: (.*) — Deposit: \$100 × (\d+) = \$(\d+)$/, function (m) { return m[1] + (m[1] === '1' ? ' día elegido: ' : ' días elegidos: ') + months(m[3]) + ' — Depósito: $100 × ' + m[4] + ' = $' + m[5]; }],
+    [/^\$100 × (\d+) = \$(\d+), applied to your final bill$/, function (m) { return '$100 × ' + m[1] + ' = $' + m[2] + ', se aplica a su factura final'; }],
+    [/^None needed for a (\d+) hours? move$/, function (m) { return 'No se necesita para una mudanza de ' + m[1] + ' horas'; }],
+    [/^(.*) · (Morning|Afternoon|Flexible)$/, function (m) { return (translate(m[1]) || months(m[1])) + ' · ' + ES[m[2]]; }],
+    [/^(Ground floor|Stairs|Elevator|—) · (Available|Tight|Not sure)$/, function (m) { return (ES[m[1]] || m[1]) + ' · ' + ES[m[2]]; }],
+    [/^Selected: (.*)$/, function (m) { return 'Seleccionado: ' + months(m[1]); }],
+    [/^Thank you(, (.+))?! Your request is in\. Mason will confirm your day and crew with you shortly\.$/, function (m) { return '¡Gracias' + (m[2] ? ', ' + m[2] : '') + '! Recibimos su solicitud. Mason confirmará pronto con usted el día y el equipo.'; }],
+    [/^Move days?: (.*)$/, function (m) { return (m[0].indexOf('Move days') === 0 ? 'Días de mudanza: ' : 'Día de mudanza: ') + months(m[1]); }],
+    [/^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/, function (m) { return months(m[1]) + ' de ' + m[2]; }],
+  ];
+
+  function translate(s) {
+    var key = s.replace(/\s+/g, ' ').trim();
+    if (!key) return null;
+    if (Object.prototype.hasOwnProperty.call(ES, key)) return ES[key];
+    for (var i = 0; i < PATTERNS.length; i++) {
+      var m = key.match(PATTERNS[i][0]);
+      if (m) return PATTERNS[i][1](m);
+    }
+    return null;
+  }
+  window.A1_T = function (s) { return translate(s) || s; };
+
+  var ATTRS = ['placeholder', 'aria-label', 'alt', 'title', 'data-mason-message'];
+  function hideIfUnconfirmed(node) {
+    var t = (node.nodeValue || '').replace(/\s+/g, ' ').trim();
+    if (!HIDE_ES[t] || !node.parentElement) return false;
+    node.parentElement.style.display = 'none';
+    return true;
+  }
+  function doText(node) {
+    if (hideIfUnconfirmed(node)) return;
+    var out = translate(node.nodeValue);
+    if (out !== null && out !== node.nodeValue.trim()) {
+      var lead = node.nodeValue.match(/^\s*/)[0], tail = node.nodeValue.match(/\s*$/)[0];
+      node.nodeValue = lead + out + tail;
+    }
+  }
+  function doElement(el) {
+    for (var i = 0; i < ATTRS.length; i++) {
+      var v = el.getAttribute && el.getAttribute(ATTRS[i]);
+      if (v) { var out = translate(v); if (out !== null && out !== v) el.setAttribute(ATTRS[i], out); }
+    }
+    if (el.tagName === 'A') {
+      var href = el.getAttribute('href');
+      if (href && SPANISH_PAGES[href.split('#')[0]]) el.setAttribute('href', SPANISH_PAGES[href.split('#')[0]] + (href.indexOf('#') > -1 ? href.slice(href.indexOf('#')) : ''));
+    }
+  }
+  function walk(root) {
+    if (root.nodeType === 3) { doText(root); return; }
+    if (root.nodeType !== 1 || root.tagName === 'SCRIPT' || root.tagName === 'STYLE' || root.id === 'a1-lang-switch') return;
+    // The customer's own words and Mason's replies are never touched.
+    if (root.classList && (root.classList.contains('mason-panel-body') || root.id === 'mason-thread')) return;
+    doElement(root);
+    for (var c = root.firstChild; c; c = c.nextSibling) walk(c);
+  }
+
+  function inThread(n) {
+    var el = n.nodeType === 1 ? n : n.parentElement;
+    return !!(el && el.closest && el.closest('#mason-thread'));
+  }
+
+  document.documentElement.lang = 'es';
+  document.addEventListener('DOMContentLoaded', function () {
+    document.title = translate(document.title) || document.title;
+    var d = document.querySelector('meta[name="description"]');
+    if (d) { var dt = translate(d.content); if (dt) d.content = dt; }
+    var c = document.querySelector('link[rel="canonical"]');
+    if (c) c.href = location.origin + (SPANISH_PAGES[englishPath(path)] || '/es/');
+    // Calendar weekday letters, Sunday first (the two T's and two S's need their position).
+    var DAYS_ES = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+    document.querySelectorAll('.wcal-weekdays, .wcal-dow').forEach(function (row) {
+      var spans = row.querySelectorAll('span');
+      if (spans.length === 7) spans.forEach(function (sp, i) { sp.textContent = DAYS_ES[i]; });
+    });
+    // The home picture has English words in it, so the Spanish home adds the same three steps above it.
+    var art = document.querySelector('.reference-art');
+    if (art && !document.getElementById('a1-es-steps')) {
+      var bar = document.createElement('p');
+      bar.id = 'a1-es-steps';
+      bar.textContent = 'Hable con Mason · Reciba su precio ahora · Programe su mudanza';
+      bar.style.cssText = 'margin:0;padding:14px 16px;background:#111;color:#f5c542;text-align:center;font:700 19px/1.35 Inter,system-ui,sans-serif';
+      art.parentNode.insertBefore(bar, art);
+    }
+    walk(document.body);
+    addSwitch();
+    new MutationObserver(function (list) {
+      list.forEach(function (m) {
+        if (inThread(m.target)) return;
+        if (m.type === 'characterData') doText(m.target);
+        else if (m.type === 'attributes') doElement(m.target);
+        else m.addedNodes.forEach(function (n) { if (!inThread(n)) walk(n); });
+      });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  });
+})();

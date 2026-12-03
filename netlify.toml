@@ -11,3 +11,21 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Spanish pages (founder, 2026-12-03): the same page files, shown in Spanish by i18n.js.
+[[redirects]]
+  from = "/es"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/es/"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/es/quote"
+  to = "/quote.html"
+  status = 200
+[[redirects]]
+  from = "/es/booking-success"
+  to = "/booking-success.html"
+  status = 200

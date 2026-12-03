@@ -6,7 +6,10 @@
 // there as a fallback (and for anyone who'd rather type). Mute toggle
 // lets people turn his voice off entirely.
 // ---------------------------------------------------------------------
-var MASON_GREETING = "A-1 Best Moving, how may I help you?";
+// Spanish pages (/es/) set window.A1_LANG in i18n.js, which loads first (founder, 2026-12-03).
+var A1_ES = window.A1_LANG === 'es';
+var A1_LOCALE = A1_ES ? 'es-US' : 'en-US';
+var MASON_GREETING = A1_ES ? "A-1 Best Moving, ¿en qué le puedo ayudar?" : "A-1 Best Moving, how may I help you?";
 
 document.addEventListener('DOMContentLoaded', function () {
   // Mobile nav toggle
@@ -207,7 +210,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function calendarDateLabel(iso) {
     var date = new Date(iso + 'T00:00:00');
-    return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    return date.toLocaleDateString(A1_LOCALE, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   }
 
   function ensureCalendarOverlay() {
@@ -274,7 +277,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var availability = {};
     calendarPayload.dates.forEach(function (entry) { availability[entry.date] = entry.status; });
 
-    title.textContent = viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    title.textContent = viewDate.toLocaleDateString(A1_LOCALE, { month: 'long', year: 'numeric' });
     prev.disabled = viewDate <= minMonth;
     next.disabled = viewDate >= maxMonth;
     grid.innerHTML = '';
@@ -391,7 +394,7 @@ document.addEventListener('DOMContentLoaded', function () {
       })
       .then(function (data) {
         typing.remove();
-        var reply = (data && data.reply) ? data.reply : "Sorry, I'm having trouble connecting right now \u2014 mind trying again in a moment?";
+        var reply = (data && data.reply) ? data.reply : (A1_ES ? "Estoy teniendo problemas de conexión en este momento. ¿Puede intentarlo de nuevo en un momento?" : "Sorry, I'm having trouble connecting right now \u2014 mind trying again in a moment?");
         addBubble(reply, false);
         history.push({ role: 'assistant', content: reply });
         if (data && data.calendar && data.calendar.show) {
@@ -406,7 +409,7 @@ document.addEventListener('DOMContentLoaded', function () {
         lastSentText = '';
         typing.remove();
         setRingState('idle');
-        addBubble("Sorry, I'm having trouble connecting right now \u2014 mind trying again in a moment?", false);
+        addBubble((A1_ES ? "Estoy teniendo problemas de conexión en este momento. ¿Puede intentarlo de nuevo en un momento?" : "Sorry, I'm having trouble connecting right now \u2014 mind trying again in a moment?"), false);
         resumeHandsFree();
       });
   }
@@ -568,7 +571,7 @@ document.addEventListener('DOMContentLoaded', function () {
     recognition = new SpeechRecognitionCtor();
     recognition.continuous = true;
     recognition.interimResults = true;
-    recognition.lang = 'en-US';
+    recognition.lang = A1_LOCALE;
 
     recognition.addEventListener('start', function () {
       isListening = true;
