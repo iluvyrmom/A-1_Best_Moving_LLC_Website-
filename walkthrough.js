@@ -286,12 +286,27 @@ document.addEventListener('DOMContentLoaded', function () {
     lines.push('<div><strong>Crew:</strong> ' + escapeHtml(crew ? crew.value : '—') + '</div>');
     lines.push('<div><strong>Hours:</strong> ' + escapeHtml(hours ? hours.value : '—') + '</div>');
     lines.push('<div><strong>Move days:</strong> ' + escapeHtml(selectedISOs.length ? selectedISOs.join(', ') : 'Not selected') + (preferredTime ? ' · ' + escapeHtml(preferredTime.value) : '') + '</div>');
-    lines.push('<div><strong>Deposit:</strong> $100 × ' + selectedISOs.length + ' = $' + (selectedISOs.length * 100) + '</div>');
+    var deposit = needsDeposit(hours ? hours.value : '');
+    lines.push(deposit
+      ? '<div><strong>Deposit:</strong> $100 × ' + selectedISOs.length + ' = $' + (selectedISOs.length * 100) + ', applied to your final bill</div>'
+      : '<div><strong>Deposit:</strong> None needed for a ' + escapeHtml(hours ? hours.value : '') + ' move</div>');
     lines.push('<div><strong>Access:</strong> ' + escapeHtml(access ? access.value : '—') + (parking ? ' · ' + escapeHtml(parking.value) : '') + '</div>');
     if ((fromEl && fromEl.value) || (toEl && toEl.value)) {
       lines.push('<div><strong>Route:</strong> ' + escapeHtml(fromEl ? fromEl.value : '') + ' → ' + escapeHtml(toEl ? toEl.value : '') + '</div>');
     }
     box.innerHTML = lines.join('');
+    if (submitBtn) submitBtn.textContent = deposit ? 'Pay Deposit & Reserve' : 'Send My Request';
+    var payNote = document.getElementById('pay-note');
+    if (payNote) {
+      payNote.textContent = deposit
+        ? 'Stripe will email your receipt. Your selected days are confirmed once payment is verified. The deposit goes toward your final bill and is non-refundable.'
+        : 'Mason will confirm your day and crew with you shortly.';
+    }
+  }
+
+  // A-1 rule (Josh, Nov 29 2026): 2-3 hour moves need no deposit; 4+ hours pay $100 per move day.
+  function needsDeposit(hoursValue) {
+    return (parseInt(String(hoursValue || ''), 10) || 0) >= 4;
   }
 
   function escapeHtml(value) {

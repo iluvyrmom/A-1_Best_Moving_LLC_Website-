@@ -119,13 +119,13 @@
             <label class="option-card"><input type="radio" name="hours_requested" value="7 hours"><span class="oc-title">7 hours</span></label>
             <label class="option-card"><input type="radio" name="hours_requested" value="8 hours"><span class="oc-title">8 hours</span></label>
           </div>
-          <p class="wizard-sub" style="margin-top:18px;">Every reservation requires a $100 deposit for each move day selected.</p>
+          <p class="wizard-sub" style="margin-top:18px;">Moves of 2 or 3 hours need no deposit. For 4 hours or more, a $100 deposit for each move day holds your date and goes toward your final bill.</p>
         </div>
 
         <!-- Step 2: Calendar -->
         <div class="wizard-step" data-step="2" hidden>
           <h3 class="wizard-q">When's your move?</h3>
-          <p class="wizard-sub">Tap every move day you need. Each selected day adds a $100 reservation deposit.</p>
+          <p class="wizard-sub">Tap every move day you need. For moves of 4 hours or more, each day holds with a $100 deposit toward your final bill.</p>
           <div class="wcal" id="wizard-calendar">
             <div class="wcal-head">
               <button type="button" class="wcal-nav" id="wcal-prev" aria-label="Previous month">←</button>
@@ -214,7 +214,7 @@
             </div>
           </div>
           <div class="wizard-summary" id="wizard-summary"></div>
-          <p class="wizard-sub" style="margin-top:18px;">Stripe will email your receipt. Your selected days are confirmed only after payment is verified.</p>
+          <p class="wizard-sub" id="pay-note" style="margin-top:18px;">Stripe will email your receipt. Your selected days are confirmed once payment is verified.</p>
           <div class="payment-message" id="payment-message" role="alert" aria-live="assertive"></div>
         </div>
 
@@ -293,7 +293,7 @@
   </div>
 </div>
 
-<script src="main.js?v=20261126-4"></script>
-<script src="walkthrough.js?v=20260911-1"></script>
+<script src="main.js?v=20261203-1"></script>
+<script src="walkthrough.js?v=20261203-1"></script>
 </body>
 </html>

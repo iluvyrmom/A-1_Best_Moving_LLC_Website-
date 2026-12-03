@@ -61,7 +61,7 @@ exports.handler = async (event) => {
         status: response.status,
       });
       return json(502, {
-        error: "We couldn't confirm your request. Please call (971) 777-6660.",
+        error: "Your request did not go through. Please try again in a moment, or tell Mason in the chat.",
       });
     }
 
@@ -71,7 +71,7 @@ exports.handler = async (event) => {
       error: error instanceof Error ? error.name : "unknown",
     });
     return json(502, {
-      error: "We couldn't confirm your request. Please call (971) 777-6660.",
+      error: "Your request did not go through. Please try again in a moment, or tell Mason in the chat.",
     });
   } finally {
     clearTimeout(timeout);

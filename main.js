@@ -747,8 +747,58 @@ document.addEventListener('DOMContentLoaded', function () {
 
       if (paymentMessage) {
         paymentMessage.textContent = '';
-        paymentMessage.classList.remove('show');
+        paymentMessage.classList.remove('show', 'success');
       }
+
+      // A-1 rule (Josh, Nov 29 2026): 2-3 hour moves need no deposit, so they go in as a request.
+      if ((parseInt(String(data.get('hours_requested') || ''), 10) || 0) < 4) {
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending your request…'; }
+        var requestBody = {
+          name: data.get('name'), phone: data.get('phone'), email: data.get('email'),
+          from: data.get('from'), to: data.get('to'), move_date: moveDates[0] || '',
+          preferred_time: data.get('preferred_time'), crew_size: data.get('crew_size'),
+          hours_requested: data.get('hours_requested'), access: data.get('access'), parking: data.get('parking'),
+          notes: [moveDates.length > 1 ? 'Requested move days: ' + moveDates.join(', ') : '', data.get('notes') || ''].filter(Boolean).join('; ')
+        };
+        fetch('/.netlify/functions/submit-lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(requestBody)
+        })
+          .then(function (response) {
+            return response.json().catch(function () { return {}; }).then(function (body) {
+              if (!response.ok) throw new Error(body.error || 'Your request did not go through. Please try again in a moment.');
+              return body;
+            });
+          })
+          .then(function () {
+            data.set('payment_state', 'request_no_deposit');
+            fetch('/quote', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: new URLSearchParams(data).toString(),
+              keepalive: true
+            }).catch(function () {});
+            sessionStorage.removeItem('a1-booking-request-id');
+            var first = String(data.get('name') || '').trim().split(' ')[0];
+            if (paymentMessage) {
+              paymentMessage.textContent = 'Thank you' + (first ? ', ' + first : '') + '! Your request is in. Mason will confirm your day and crew with you shortly.';
+              paymentMessage.classList.add('show', 'success');
+              paymentMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            if (submitBtn) { submitBtn.textContent = 'Request sent'; }
+          })
+          .catch(function (error) {
+            if (paymentMessage) {
+              paymentMessage.textContent = error && error.message ? error.message : 'Your request did not go through. Please try again in a moment.';
+              paymentMessage.classList.add('show');
+              paymentMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = originalLabel; }
+          });
+        return;
+      }
+
       if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Opening secure checkout…'; }
 
       fetch('/api/create-checkout-session', {

@@ -208,3 +208,28 @@ test("booking status exposes no customer information", async (t) => {
   assert.equal(body.status, "paid");
   assert.equal(body.email, undefined);
 });
+
+test("moves of 2 or 3 hours never open a deposit checkout (A-1 rule, Nov 29 2026)", async (t) => {
+  const originalFetch = globalThis.fetch;
+  const originalNetlify = globalThis.Netlify;
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    globalThis.Netlify = originalNetlify;
+  });
+  setRuntimeEnv({
+    STRIPE_SECRET_KEY: "sk_live_a1_private",
+    STRIPE_WEBHOOK_SECRET: "whsec_a1_test_secret",
+    A1_BOOKING_INTEGRATION_SECRET: "integration-secret-that-is-at-least-32-characters",
+  });
+  let called = 0;
+  globalThis.fetch = async () => { called++; return new Response("{}", { status: 500 }); };
+  for (const hoursRequested of ["2 hours", "3 hours", "", "abc"]) {
+    const response = await checkoutHandler(new Request("https://a1.example/api/create-checkout-session", {
+      method: "POST",
+      body: JSON.stringify({ ...VALID_BOOKING, hoursRequested }),
+    }));
+    assert.equal(response.status, 400, hoursRequested);
+    assert.match((await response.json()).error, /no deposit/);
+  }
+  assert.equal(called, 0, "no hold and no Stripe call for a short move");
+});

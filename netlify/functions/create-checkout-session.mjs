@@ -24,6 +24,12 @@ export default async function handler(request) {
     return json(400, { error: "Invalid request body." });
   }
 
+  // A-1 rule (Josh, Nov 29 2026): only moves of 4 hours or more pay a deposit. The server decides, not the page.
+  const hours = parseInt(String(booking?.hoursRequested ?? ""), 10) || 0;
+  if (hours < 4) {
+    return json(400, { error: "Moves of 2 or 3 hours need no deposit. Please send your request instead." });
+  }
+
   let hold;
   try {
     hold = await callHurklBooking("hold", booking);

@@ -889,6 +889,7 @@ p { margin: 0 0 1em; color: var(--ink); }
   font-weight: 700;
 }
 .payment-message.show { display: block; }
+.payment-message.success { border-color: #b8952a; background: #fffaf0; color: #3a2d06; font-size: 1rem; }
 
 .booking-result-page {
   min-height: 100vh;
