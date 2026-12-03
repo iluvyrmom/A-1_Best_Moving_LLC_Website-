@@ -18,7 +18,8 @@
   try { localStorage.setItem('a1-lang', lang); } catch (e) { /* private mode */ }
   window.A1_LANG = lang;
 
-  var SPANISH_PAGES = { '/': '/es/', '/index.html': '/es/', '/quote': '/es/quote', '/quote.html': '/es/quote', '/booking-success': '/es/booking-success' };
+  var SPANISH_PAGES = { '/': '/es/', '/index.html': '/es/', '/quote': '/es/quote', '/quote.html': '/es/quote', '/booking-success': '/es/booking-success',
+    '/services': '/es/services', '/about': '/es/about', '/contact': '/es/contact' };
   function englishPath(p) { return p === '/es' ? '/' : p.replace(/^\/es/, '') || '/'; }
 
   // ---- the language button: big enough to tap on a phone ----
@@ -32,7 +33,7 @@
     // Keep the query (Stripe's payment reference on the confirmation page) when switching.
     a.href = (lang === 'es' ? here : (SPANISH_PAGES[path] || '/es/')) + location.search + location.hash;
     a.setAttribute('aria-label', lang === 'es' ? 'View this page in English' : 'Ver esta página en español');
-    a.style.cssText = 'position:fixed;top:12px;right:12px;z-index:9999;background:#111;color:#f5c542;border:2px solid #f5c542;' +
+    a.style.cssText = 'position:fixed;bottom:16px;left:16px;z-index:9999;background:#111;color:#f5c542;border:2px solid #f5c542;' +
       'border-radius:999px;padding:10px 18px;font:700 17px/1 Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.35)';
     document.body.appendChild(a);
   }
@@ -200,8 +201,76 @@
     'Return to the booking form and try again.': 'Vuelva al formulario de reserva e intente de nuevo.',
     'This reservation was not completed.': 'Esta reserva no se completó.',
     'No move day was confirmed. Return to the booking form to try again.': 'No se confirmó ningún día de mudanza. Vuelva al formulario de reserva para intentarlo de nuevo.',
-    // menu words (these pages open in English for now)
+    // menu and footer
     'Services': 'Servicios', 'About': 'Nosotros', 'Contact': 'Contacto', 'About Us': 'Nosotros',
+    'Book Your Move': 'Reserve su mudanza',
+    '/ Services': '/ Servicios', '/ About': '/ Nosotros', '/ Contact': '/ Contacto',
+    "Labor-only moving help across Greater Portland. The best move you'll make.": 'Mano de obra para mudanzas en todo Portland. La mejor mudanza que hará.',
+    'Book Anytime': 'Reserve cuando quiera',
+    'Online booking, day or night': 'Reservas en línea, de día o de noche',
+    'Mason answers questions anytime': 'Mason responde sus preguntas a cualquier hora',
+    // services page
+    'Moving Labor Services in Portland | A-1 Best Moving': 'Servicios de mano de obra para mudanzas en Portland | A-1 Best Moving',
+    'Labor-only moving help in Portland: loading and unloading, packing, apartment and home moves, POD and storage moves, and furniture and heavy lifting.':
+      'Mano de obra para mudanzas en Portland: carga y descarga, empaque, mudanzas de apartamentos y casas, contenedores POD y bodegas, y muebles y objetos pesados.',
+    'What we do': 'Lo que hacemos',
+    'Moving labor for Portland homes, apartments and offices.': 'Mano de obra para mudanzas de casas, apartamentos y oficinas en Portland.',
+    'You bring the rental truck, POD or storage unit. Our crew brings the muscle and the care: loading, unloading and moving your belongings so your move day goes smoothly.':
+      'Usted consigue el camión de alquiler, el contenedor POD o la bodega. Nuestro equipo pone la fuerza y el cuidado: cargamos, descargamos y movemos sus pertenencias para que su día de mudanza salga bien.',
+    'Loading & Unloading': 'Carga y descarga',
+    'We load your rental truck, POD or trailer tight and secure, then unload it at your new place, room by room.': 'Cargamos su camión de alquiler, contenedor POD o remolque de forma firme y segura, y lo descargamos en su nuevo hogar, cuarto por cuarto.',
+    'Packing & Unpacking': 'Empaque y desempaque',
+    'Help boxing up your home before the move and getting settled after it.': 'Le ayudamos a empacar antes de la mudanza y a acomodarse después.',
+    'Apartment & Home Moves': 'Mudanzas de apartamentos y casas',
+    'Studios, apartments and houses, including stairs and elevators.': 'Estudios, apartamentos y casas, con escaleras o elevador.',
+    'POD & Storage Moves': 'Contenedores POD y bodegas',
+    'Loading and unloading portable containers and storage units.': 'Carga y descarga de contenedores portátiles y bodegas.',
+    'Furniture & Heavy Lifting': 'Muebles y objetos pesados',
+    'Couches, dressers, appliances and the big pieces that need more hands.': 'Sofás, cómodas, electrodomésticos y las piezas grandes que necesitan más manos.',
+    'Help When You Need It': 'Ayuda cuando la necesite',
+    'Choose your crew size and hours. Same-day help when the schedule allows.': 'Elija el tamaño de su equipo y las horas. Ayuda el mismo día cuando la agenda lo permite.',
+    'How booking works': 'Cómo reservar',
+    'Pick your crew and hours': 'Elija su equipo y las horas',
+    'Choose 1, 2 or 3 movers and the hours you need. Mason gives you your price right away.': 'Elija 1, 2 o 3 personas y las horas que necesita. Mason le da su precio de inmediato.',
+    'Reserve your day': 'Aparte su día',
+    'Moves of 2 or 3 hours are a simple request with no deposit. For 4 hours or more, a $100 deposit for each move day holds your date and goes toward your final bill.':
+      'Las mudanzas de 2 o 3 horas son una solicitud sencilla, sin depósito. Para 4 horas o más, un depósito de $100 por cada día de mudanza aparta su fecha y se aplica a su factura final.',
+    'Move day': 'El día de la mudanza',
+    'Our crew arrives ready to work. Family and friends are always welcome to help carry. Payments are handled securely online, so move day stays focused on your move.':
+      'Nuestro equipo llega listo para trabajar. Su familia y amigos siempre son bienvenidos a ayudar a cargar. Los pagos se hacen en línea de forma segura, así el día de la mudanza se enfoca en su mudanza.',
+    'Where we work': 'Dónde trabajamos',
+    'SE, NE, SW and NW Portland, West Linn, Oregon City, Clackamas, Tigard, Beaverton, Hillsboro, Gresham, Boring and Estacada, plus Vancouver, Camas and Battle Ground in Washington.':
+      'SE, NE, SW y NW de Portland, West Linn, Oregon City, Clackamas, Tigard, Beaverton, Hillsboro, Gresham, Boring y Estacada, además de Vancouver, Camas y Battle Ground en Washington.',
+    'Ready to plan your move?': '¿Listo para planear su mudanza?',
+    'Talk to Mason for your price, or book your day online in a couple of minutes.': 'Hable con Mason para saber su precio, o reserve su día en línea en un par de minutos.',
+    // about page
+    'About A-1 Best Moving | Portland Moving Labor': 'Sobre A-1 Best Moving | Mano de obra para mudanzas en Portland',
+    'A-1 Best Moving LLC is a Portland moving-labor company: careful, hardworking crews for loading, unloading and moving, with easy online booking.':
+      'A-1 Best Moving LLC es una empresa de mano de obra para mudanzas en Portland: equipos cuidadosos y trabajadores para cargar, descargar y mover, con reservas fáciles en línea.',
+    'About us': 'Nosotros',
+    "The best move you'll make.": 'La mejor mudanza que hará.',
+    'A-1 Best Moving LLC is a Portland moving-labor company. We focus on one job and do it well: strong, careful hands for loading, unloading and moving your belongings.':
+      'A-1 Best Moving LLC es una empresa de mano de obra para mudanzas en Portland. Nos enfocamos en un trabajo y lo hacemos bien: manos fuertes y cuidadosas para cargar, descargar y mover sus pertenencias.',
+    'Labor-only, done right': 'Solo mano de obra, bien hecha',
+    'You choose the truck or container that fits your budget. We bring a hardworking crew that treats your home and belongings with care.': 'Usted elige el camión o contenedor que le conviene. Nosotros llevamos un equipo trabajador que cuida su hogar y sus pertenencias.',
+    'Easy booking with Mason': 'Reservas fáciles con Mason',
+    'Mason, our office manager, answers your questions, gives you your price and helps you book, any time of day.': 'Mason, nuestro gerente de oficina, responde sus preguntas, le da su precio y le ayuda a reservar, a cualquier hora.',
+    'Clear, simple payments': 'Pagos claros y sencillos',
+    'Every payment is handled securely online. Deposits go toward your final bill, and the crew stays focused on the work.': 'Todos los pagos se hacen en línea de forma segura. Los depósitos se aplican a su factura final y el equipo se enfoca en el trabajo.',
+    'Local to Portland': 'De aquí, de Portland',
+    'We serve Portland and the surrounding cities, from Hillsboro to Gresham and across the river to Vancouver.': 'Atendemos Portland y las ciudades cercanas, desde Hillsboro hasta Gresham y del otro lado del río hasta Vancouver.',
+    "Let's get you moved.": 'Hagamos su mudanza.',
+    'Talk to Mason or book your day online.': 'Hable con Mason o reserve su día en línea.',
+    // contact page
+    'Contact A-1 Best Moving | Portland Moving Labor': 'Contacto | A-1 Best Moving',
+    'Reach A-1 Best Moving: talk to Mason any time on our website, book your move online, or email us.': 'Comuníquese con A-1 Best Moving: hable con Mason a cualquier hora en nuestro sitio, reserve su mudanza en línea o escríbanos.',
+    "Let's get your move on the calendar.": 'Pongamos su mudanza en el calendario.',
+    'The fastest way to reach us is Mason, right here on our website, any time of day. He can answer questions, give you your price and help you book.':
+      'La forma más rápida de comunicarse con nosotros es Mason, aquí en nuestro sitio, a cualquier hora. Él responde sus preguntas, le da su precio y le ayuda a reservar.',
+    'Questions, prices and booking, any time of day.': 'Preguntas, precios y reservas, a cualquier hora.',
+    'Book online': 'Reserve en línea',
+    'Choose your crew, hours and move day in a couple of minutes.': 'Elija su equipo, las horas y el día de mudanza en un par de minutos.',
+    'Email': 'Correo electrónico',
     // what the customer's tap sends to Mason
     'I would like a fast moving quote. Please walk me through it and keep it quick.': 'Quisiera una cotización rápida para mi mudanza. Guíeme paso a paso, por favor, y que sea breve.',
     'I need a moving quote and want to schedule my move. Please walk me through it and keep it quick.': 'Necesito una cotización y quiero programar mi mudanza. Guíeme paso a paso, por favor, y que sea breve.',

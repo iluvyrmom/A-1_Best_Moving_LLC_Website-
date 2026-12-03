@@ -29,3 +29,15 @@
   from = "/es/booking-success"
   to = "/booking-success.html"
   status = 200
+[[redirects]]
+  from = "/es/services"
+  to = "/services.html"
+  status = 200
+[[redirects]]
+  from = "/es/about"
+  to = "/about.html"
+  status = 200
+[[redirects]]
+  from = "/es/contact"
+  to = "/contact.html"
+  status = 200
