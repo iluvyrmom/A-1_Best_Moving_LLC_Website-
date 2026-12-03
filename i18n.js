@@ -236,8 +236,8 @@
     'Moves of 2 or 3 hours are a simple request with no deposit. For 4 hours or more, a $100 deposit for each move day holds your date and goes toward your final bill.':
       'Las mudanzas de 2 o 3 horas son una solicitud sencilla, sin depósito. Para 4 horas o más, un depósito de $100 por cada día de mudanza aparta su fecha y se aplica a su factura final.',
     'Move day': 'El día de la mudanza',
-    'Our crew arrives ready to work. Family and friends are always welcome to help carry. Payments are handled securely online, so move day stays focused on your move.':
-      'Nuestro equipo llega listo para trabajar. Su familia y amigos siempre son bienvenidos a ayudar a cargar. Los pagos se hacen en línea de forma segura, así el día de la mudanza se enfoca en su mudanza.',
+    'Our crew arrives ready to work. Payments are handled securely online, so move day stays focused on your move.':
+      'Nuestro equipo llega listo para trabajar. Los pagos se hacen en línea de forma segura, así el día de la mudanza se enfoca en su mudanza.',
     'Where we work': 'Dónde trabajamos',
     'SE, NE, SW and NW Portland, West Linn, Oregon City, Clackamas, Tigard, Beaverton, Hillsboro, Gresham, Boring and Estacada, plus Vancouver, Camas and Battle Ground in Washington.':
       'SE, NE, SW y NW de Portland, West Linn, Oregon City, Clackamas, Tigard, Beaverton, Hillsboro, Gresham, Boring y Estacada, además de Vancouver, Camas y Battle Ground en Washington.',
