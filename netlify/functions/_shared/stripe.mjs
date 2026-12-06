@@ -145,3 +145,28 @@ export function verifyStripeWebhook(
   }
   return event;
 }
+
+// One-time webhook setup (Dec 6, 2026): used only by stripe-webhook-setup.mjs.
+export async function findStripeWebhookEndpoint(secretKey, url, fetcher = fetch) {
+  const body = await stripeRequest(secretKey, "/webhook_endpoints?limit=100", {}, fetcher);
+  const endpoints = Array.isArray(body.data) ? body.data : [];
+  return endpoints.find((endpoint) => endpoint.url === url) || null;
+}
+
+export function createStripeWebhookEndpoint(secretKey, url, events, fetcher = fetch) {
+  const params = new URLSearchParams({
+    url,
+    description: "A-1 Best Moving website booking deposits",
+  });
+  events.forEach((event, index) => params.set(`enabled_events[${index}]`, event));
+  return stripeRequest(
+    secretKey,
+    "/webhook_endpoints",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: params,
+    },
+    fetcher,
+  );
+}

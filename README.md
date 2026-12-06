@@ -15,7 +15,7 @@ HURKL. The functions in `netlify/functions/` are thin, same-origin connectors:
 | `calendar-availability` | HURKL calendar (`HURKL_CALENDAR_URL`) |
 | `submit-lead` | HURKL leads (`HURKL_LEADS_URL`) |
 | `mason-speak`, `speech-text` | Mason's voice (ElevenLabs, keys in Netlify env only) |
-| `create-checkout-session`, `stripe-webhook`, `booking-status` | Online booking deposits (Stripe, keys in Netlify env only) |
+| `create-checkout-session`, `stripe-webhook`, `booking-status` | Online booking deposits (Stripe, keys in Netlify env only); date holds go to the HURKL booking database through the Supabase edge function `a1-bookings` (source: `supabase/functions/a1-bookings/`, Hurkl-production) |
 
 No keys or secrets belong in this repository. They live in Netlify environment
 variables.

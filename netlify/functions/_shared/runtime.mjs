@@ -1,6 +1,7 @@
 export const A1_SITE_URL = "https://a-1bestmoving.netlify.app";
+// HURKL booking database (Supabase Hurkl-production edge function a1-bookings), Dec 6, 2026.
 export const HURKL_BOOKING_URL =
-  "https://hurkl-platform.netlify.app/api/integrations/a1/bookings";
+  "https://atwaixmsvzehheotdymf.supabase.co/functions/v1/a1-bookings";
 
 export function runtimeEnv(name) {
   return globalThis.Netlify?.env?.get?.(name) || "";

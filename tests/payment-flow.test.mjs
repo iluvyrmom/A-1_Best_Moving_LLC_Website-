@@ -38,7 +38,7 @@ test("A-1 creates its own Stripe Checkout for $100 per selected day", async (t) 
   const hurklCalls = [];
   let stripeForm;
   globalThis.fetch = async (url, init) => {
-    if (String(url).includes("hurkl-platform")) {
+    if (String(url).includes("/functions/v1/a1-bookings")) {
       const body = JSON.parse(init.body);
       hurklCalls.push({ body, authorization: init.headers.Authorization });
       if (body.operation === "hold") {
