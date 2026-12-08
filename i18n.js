@@ -244,7 +244,7 @@
     // Homepage text and Service Areas page (founder, 2026-12-07)
     "Portland Movers | Labor-Only Moving Help | A-1 Best Moving":
       "Mudanzas en Portland | Mano de obra para mudanzas | A-1 Best Moving",
-    "Portland movers for loading, unloading, packing and heavy lifting. Labor-only moving help for homes, apartments and offices across the Portland metro. Book online today.":
+    "Portland movers for loading, unloading, packing and heavy lifting. Labor-only help for homes, apartments and offices. Book online today.":
       "Ayuda para mudanzas en Portland: carga, descarga, empaque y objetos pesados. Mano de obra para casas, apartamentos y oficinas en toda el área de Portland. Reserve en línea hoy.",
     "Portland Movers: Labor-Only Moving Help":
       "Mudanzas en Portland: mano de obra para su mudanza",
