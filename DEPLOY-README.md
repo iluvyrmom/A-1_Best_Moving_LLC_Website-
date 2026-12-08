@@ -30,5 +30,5 @@ The $100-per-move-day deposit checkout failed with "Secure payment is temporaril
 4. Test: book a 4+ hour move on a far-off date as a test customer, stop on Stripe's payment
    page without paying, then cancel the test hold (Supabase cancel_a1_booking_hold).
 
-Rollback: Netlify deploy 6b11dfc5ed25e15862a68b51 (the Dec 3 live version).
+Rollback: Netlify deploy 6b17c6cff2ee20ac778fc751 (the Dec 8 live version).
 Tests: `node --test tests/` (23 pass).
