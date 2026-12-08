@@ -19,7 +19,7 @@
   window.A1_LANG = lang;
 
   var SPANISH_PAGES = { '/': '/es/', '/index.html': '/es/', '/quote': '/es/quote', '/quote.html': '/es/quote', '/booking-success': '/es/booking-success',
-    '/services': '/es/services', '/about': '/es/about', '/contact': '/es/contact' };
+    '/services': '/es/services', '/service-areas': '/es/service-areas', '/about': '/es/about', '/contact': '/es/contact' };
   function englishPath(p) { return p === '/es' ? '/' : p.replace(/^\/es/, '') || '/'; }
 
   // ---- the language button: big enough to tap on a phone ----
@@ -61,7 +61,7 @@
     'A-1 Best Moving links': 'Enlaces de A-1 Best Moving',
     'View moving services': 'Ver servicios de mudanza',
     'Request a move date': 'Solicitar fecha de mudanza',
-    'Call (971) 777-6660': 'Llame al (971) 777-6660',
+    'Call Mason (971) 353-5572': 'Llame a Mason al (971) 353-5572',
     // Mason chat
     'Talk to Mason': 'Hable con Mason',
     'Mason': 'Mason',
@@ -239,8 +239,95 @@
     'Our crew arrives ready to work. Payments are handled securely online, so move day stays focused on your move.':
       'Nuestro equipo llega listo para trabajar. Los pagos se hacen en línea de forma segura, así el día de la mudanza se enfoca en su mudanza.',
     'Where we work': 'Dónde trabajamos',
-    'SE, NE, SW and NW Portland, West Linn, Oregon City, Clackamas, Tigard, Beaverton, Hillsboro, Gresham, Boring and Estacada, plus Vancouver, Camas and Battle Ground in Washington.':
-      'SE, NE, SW y NW de Portland, West Linn, Oregon City, Clackamas, Tigard, Beaverton, Hillsboro, Gresham, Boring y Estacada, además de Vancouver, Camas y Battle Ground en Washington.',
+        "SE, NE, SW and NW Portland, Lake Oswego, Dunthorpe, West Linn, Milwaukie, Happy Valley, Oregon City, Clackamas, Wilsonville, Tualatin, Sherwood, Tigard, Beaverton, Hillsboro, Gresham, Boring and Estacada, plus Vancouver, Camas and Battle Ground in Washington.":
+      "SE, NE, SW y NW de Portland, Lake Oswego, Dunthorpe, West Linn, Milwaukie, Happy Valley, Oregon City, Clackamas, Wilsonville, Tualatin, Sherwood, Tigard, Beaverton, Hillsboro, Gresham, Boring y Estacada, además de Vancouver, Camas y Battle Ground en Washington.",
+    // Homepage text and Service Areas page (founder, 2026-12-07)
+    "Portland Movers | Labor-Only Moving Help | A-1 Best Moving":
+      "Mudanzas en Portland | Mano de obra para mudanzas | A-1 Best Moving",
+    "Portland movers for loading, unloading, packing and heavy lifting. Labor-only moving help for homes, apartments and offices across the Portland metro. Book online today.":
+      "Ayuda para mudanzas en Portland: carga, descarga, empaque y objetos pesados. Mano de obra para casas, apartamentos y oficinas en toda el área de Portland. Reserve en línea hoy.",
+    "Portland Movers: Labor-Only Moving Help":
+      "Mudanzas en Portland: mano de obra para su mudanza",
+    "What our crew does":
+      "Lo que hace nuestro equipo",
+    "Loading and unloading rental trucks, PODs and trailers":
+      "Carga y descarga de camiones de alquiler, contenedores POD y remolques",
+    "Packing and unpacking":
+      "Empaque y desempaque",
+    "Apartment and home moves, including stairs and elevators":
+      "Mudanzas de apartamentos y casas, con escaleras y elevadores",
+    "POD and storage unit moves":
+      "Mudanzas de contenedores POD y bodegas",
+    "Furniture, appliances and heavy lifting":
+      "Muebles, electrodomésticos y objetos pesados",
+    "Crews work 8 AM to 5 PM, Monday through Saturday. Book online or talk to Mason any time of day.":
+      "Nuestros equipos trabajan de 8 AM a 5 PM, de lunes a sábado. Reserve en línea o hable con Mason a cualquier hora.",
+    "Common questions":
+      "Preguntas frecuentes",
+    "Do you bring a moving truck?":
+      "¿Ustedes traen el camión de mudanza?",
+    "A-1 Best Moving is a labor-only moving company. You choose the rental truck, POD or storage unit that fits your budget, and our crew handles the loading, unloading and heavy lifting.":
+      "A-1 Best Moving ofrece mano de obra para mudanzas. Usted elige el camión de alquiler, el contenedor POD o la bodega que mejor se ajuste a su presupuesto, y nuestro equipo se encarga de cargar, descargar y mover lo pesado.",
+    "How do I get my price?":
+      "¿Cómo obtengo mi precio?",
+    "Talk to Mason on this website or call him at (971) 353-5572, any time of day. Tell him your crew size and hours, and he gives you your price right away.":
+      "Hable con Mason en este sitio o llámelo al (971) 353-5572, a cualquier hora. Dígale cuántos ayudantes y cuántas horas necesita, y él le da su precio al instante.",
+    "How does booking work?":
+      "¿Cómo funciona la reserva?",
+    "Book online in a couple of minutes. Moves of 2 or 3 hours are a simple request. For 4 hours or more, a $100 deposit for each move day reserves your date and goes toward your final bill. Every job has a 2-hour minimum.":
+      "Reserve en línea en un par de minutos. Las mudanzas de 2 o 3 horas son una simple solicitud. Para 4 horas o más, un depósito de $100 por cada día de mudanza reserva su fecha y se aplica a su cuenta final. Cada trabajo tiene un mínimo de 2 horas.",
+    "What are your hours?":
+      "¿Cuál es su horario?",
+    "Our crews work 8 AM to 5 PM, Monday through Saturday. Online booking and Mason are available day or night.":
+      "Nuestros equipos trabajan de 8 AM a 5 PM, de lunes a sábado. La reserva en línea y Mason están disponibles de día y de noche.",
+    "Where do you work?":
+      "¿Dónde trabajan?",
+    "Portland and the surrounding cities, including Lake Oswego, West Linn, Beaverton, Hillsboro, Gresham, Oregon City, Wilsonville and Tualatin, plus Vancouver, Camas and Battle Ground in Washington.":
+      "Portland y las ciudades cercanas, como Lake Oswego, West Linn, Beaverton, Hillsboro, Gresham, Oregon City, Wilsonville y Tualatin, además de Vancouver, Camas y Battle Ground en Washington.",
+    "See our service areas":
+      "Vea nuestras áreas de servicio",
+    "Service Areas":
+      "Áreas de servicio",
+    "/ Service Areas":
+      "/ Áreas de servicio",
+    "Movers Near Portland: Service Areas | A-1 Best Moving":
+      "Mudanzas cerca de Portland: áreas de servicio | A-1 Best Moving",
+    "A-1 Best Moving helps with moves across Portland, Lake Oswego, West Linn, Beaverton, Hillsboro, Gresham, Oregon City, Wilsonville, Tualatin and Vancouver, WA.":
+      "A-1 Best Moving ayuda con mudanzas en Portland, Lake Oswego, West Linn, Beaverton, Hillsboro, Gresham, Oregon City, Wilsonville, Tualatin y Vancouver, WA.",
+    "Movers across the Portland metro area.":
+      "Mudanzas en toda el área metropolitana de Portland.",
+    "A-1 Best Moving brings labor-only moving help to Portland and the cities around it. You choose the rental truck, POD or storage unit, and our crew handles the loading, unloading and heavy lifting.":
+      "A-1 Best Moving ofrece mano de obra para mudanzas en Portland y las ciudades cercanas. Usted elige el camión de alquiler, el contenedor POD o la bodega, y nuestro equipo se encarga de cargar, descargar y mover lo pesado.",
+    "Movers in Portland":
+      "Mudanzas en Portland",
+    "Moves in every part of the city: SE, NE, SW and NW Portland. Apartments, condos and houses, including stairs and elevators.":
+      "Mudanzas en toda la ciudad: SE, NE, SW y NW de Portland. Apartamentos, condominios y casas, con escaleras y elevadores.",
+    "Movers in Lake Oswego, Dunthorpe and West Linn":
+      "Mudanzas en Lake Oswego, Dunthorpe y West Linn",
+    "Careful, experienced hands for larger homes and fine furniture, from loading the truck to placing each piece in its new room.":
+      "Manos cuidadosas y con experiencia para casas grandes y muebles finos, desde cargar el camión hasta colocar cada pieza en su nuevo cuarto.",
+    "Movers in Clackamas County":
+      "Mudanzas en el condado de Clackamas",
+    "Milwaukie, Happy Valley, Oregon City, Clackamas, Boring and Estacada. Help with home moves, storage units and POD loading.":
+      "Milwaukie, Happy Valley, Oregon City, Clackamas, Boring y Estacada. Ayuda con mudanzas de casas, bodegas y carga de contenedores POD.",
+    "Movers in Washington County":
+      "Mudanzas en el condado de Washington",
+    "Beaverton, Hillsboro, Tigard, Tualatin, Sherwood and Wilsonville. Apartment and home moves, office moves and heavy lifting.":
+      "Beaverton, Hillsboro, Tigard, Tualatin, Sherwood y Wilsonville. Mudanzas de apartamentos, casas y oficinas, y objetos pesados.",
+    "Movers in East Multnomah County":
+      "Mudanzas en el este del condado de Multnomah",
+    "Gresham and the east side. Loading, unloading and moving help on your schedule.":
+      "Gresham y el lado este. Carga, descarga y ayuda con su mudanza en el horario que usted elija.",
+    "Movers in Southwest Washington":
+      "Mudanzas en el suroeste de Washington",
+    "Vancouver, Camas and Battle Ground. Our crews cross the river for moves of every size.":
+      "Vancouver, Camas y Battle Ground. Nuestros equipos cruzan el río para mudanzas de todo tamaño.",
+    "Moving to a city near these areas?":
+      "¿Se muda a una ciudad cerca de estas áreas?",
+    "Talk to Mason. He checks your location and lets you know right away how our crew can help.":
+      "Hable con Mason. Él revisa su ubicación y le dice al instante cómo puede ayudarle nuestro equipo.",
+    "Book your day online in a couple of minutes, or talk to Mason for your price.":
+      "Reserve su día en línea en un par de minutos, o hable con Mason para recibir su precio.",
     'Ready to plan your move?': '¿Listo para planear su mudanza?',
     'Talk to Mason for your price, or book your day online in a couple of minutes.': 'Hable con Mason para saber su precio, o reserve su día en línea en un par de minutos.',
     // about page
