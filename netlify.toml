@@ -45,3 +45,25 @@
   from = "/es/contact"
   to = "/contact.html"
   status = 200
+
+# Source folders are for GitHub, not for visitors.
+[[redirects]]
+  from = "/supabase/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/tests/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/DEPLOY-README.md"
+  to = "/404"
+  status = 404
+  force = true

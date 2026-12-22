@@ -1,5 +1,6 @@
 import { callHurklBooking, HurklBookingError } from "./_shared/hurkl-bookings.mjs";
 import { A1_SITE_URL, json, runtimeEnv } from "./_shared/runtime.mjs";
+import { webhookSigningSecret } from "./_shared/webhook-secret.mjs";
 import {
   createStripeCheckoutSession,
   expireStripeCheckoutSession,
@@ -10,10 +11,7 @@ export default async function handler(request) {
   if (request.method !== "POST") return json(405, { error: "Method not allowed." });
 
   const stripeSecret = runtimeEnv("STRIPE_SECRET_KEY");
-  const webhookSecret = runtimeEnv("STRIPE_WEBHOOK_SECRET");
-  if (!stripeSecret || !webhookSecret) {
-    return json(503, { error: "Secure payment is temporarily unavailable." });
-  }
+  if (!stripeSecret) return json(503, { error: "Secure payment is temporarily unavailable." });
 
   let booking;
   try {
@@ -28,6 +26,11 @@ export default async function handler(request) {
   const hours = parseInt(String(booking?.hoursRequested ?? ""), 10) || 0;
   if (hours < 4) {
     return json(400, { error: "Moves of 2 or 3 hours need no deposit. Please send your request instead." });
+  }
+
+  // Without the signing secret a paid deposit could never be confirmed, so no payment is opened.
+  if (!(await webhookSigningSecret())) {
+    return json(503, { error: "Secure payment is temporarily unavailable." });
   }
 
   let hold;
@@ -66,8 +69,10 @@ export default async function handler(request) {
           requestedDates,
         });
       }
-    } catch {
-      // The idempotency key below safely resolves uncertain Stripe responses.
+    } catch (error) {
+      // The customer may already have a payable page open for this hold, so never open a second one or drop the hold.
+      console.error("A-1 Stripe session lookup failed", { status: error?.status });
+      return json(502, { error: "Secure payment could not be opened. Please try again in a moment." });
     }
   }
 
@@ -83,10 +88,15 @@ export default async function handler(request) {
       expiresAt,
     });
   } catch (error) {
-    await callHurklBooking("cancel", {
-      reservationId,
-      reason: "A-1 Stripe Checkout Session creation failed",
-    }).catch(() => undefined);
+    // Only a clear refusal from Stripe means no payment page exists. A repeat of a request already in progress, a
+    // timeout or a Stripe outage may have left a payable page, so that hold stays and lapses on its own.
+    const refused = error?.status >= 400 && error.status < 500 && ![408, 409, 429].includes(error.status) && error.type !== "idempotency_error";
+    if (refused) {
+      await callHurklBooking("cancel", {
+        reservationId,
+        reason: "A-1 Stripe Checkout Session creation failed",
+      }).catch(() => undefined);
+    }
     console.error("A-1 Stripe Checkout creation failed", {
       error: error instanceof Error ? error.name : "unknown",
     });
@@ -100,11 +110,14 @@ export default async function handler(request) {
       expiresAt: new Date(session.expires_at * 1000).toISOString(),
     });
   } catch {
-    await expireStripeCheckoutSession(stripeSecret, session.id).catch(() => undefined);
-    await callHurklBooking("cancel", {
-      reservationId,
-      reason: "A-1 Checkout Session could not be attached to reservation",
-    }).catch(() => undefined);
+    // Drop the hold only once Stripe confirms the payment page is closed.
+    const closed = await expireStripeCheckoutSession(stripeSecret, session.id).then(() => true, () => false);
+    if (closed) {
+      await callHurklBooking("cancel", {
+        reservationId,
+        reason: "A-1 Checkout Session could not be attached to reservation",
+      }).catch(() => undefined);
+    }
     return json(502, { error: "Secure payment could not be opened. Please try again." });
   }
 
@@ -115,4 +128,7 @@ export default async function handler(request) {
   });
 }
 
-export const config = { path: "/api/create-checkout-session" };
+export const config = {
+  path: "/api/create-checkout-session",
+  rateLimit: { windowLimit: 6, windowSize: 60, aggregateBy: ["ip", "domain"] },
+};

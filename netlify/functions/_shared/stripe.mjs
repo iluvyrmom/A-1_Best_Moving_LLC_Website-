@@ -3,10 +3,11 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 const STRIPE_API_BASE = "https://api.stripe.com/v1";
 
 export class StripeRequestError extends Error {
-  constructor(message, status) {
+  constructor(message, status, type = "") {
     super(message);
     this.name = "StripeRequestError";
     this.status = status;
+    this.type = type;
   }
 }
 
@@ -27,7 +28,7 @@ async function stripeRequest(secretKey, path, init = {}, fetcher = fetch) {
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new StripeRequestError(body?.error?.message || "Stripe request failed", response.status);
+    throw new StripeRequestError(body?.error?.message || "Stripe request failed", response.status, body?.error?.type || "");
   }
   return body;
 }
@@ -146,7 +147,7 @@ export function verifyStripeWebhook(
   return event;
 }
 
-// One-time webhook setup (Dec 6, 2026): used only by stripe-webhook-setup.mjs.
+// One-time webhook setup (Dec 22, 2026): used only by stripe-webhook-setup.mjs.
 export async function findStripeWebhookEndpoint(secretKey, url, fetcher = fetch) {
   const body = await stripeRequest(secretKey, "/webhook_endpoints?limit=100", {}, fetcher);
   const endpoints = Array.isArray(body.data) ? body.data : [];
@@ -169,4 +170,8 @@ export function createStripeWebhookEndpoint(secretKey, url, events, fetcher = fe
     },
     fetcher,
   );
+}
+
+export function deleteStripeWebhookEndpoint(secretKey, id, fetcher = fetch) {
+  return stripeRequest(secretKey, `/webhook_endpoints/${encodeURIComponent(id)}`, { method: "DELETE" }, fetcher);
 }

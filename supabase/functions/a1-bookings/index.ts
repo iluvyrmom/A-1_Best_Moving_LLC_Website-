@@ -1,7 +1,8 @@
 // a1-bookings: A-1 Best Moving website <-> HURKL booking database (Dec 6, 2026).
 // Called only by the A-1 Netlify functions (create-checkout-session, stripe-webhook,
 // booking-status) with "Authorization: Bearer <A1_BOOKING_INTEGRATION_SECRET>".
-// Wraps the existing service-role-only SQL functions; holds no Stripe keys.
+// Wraps the existing service-role-only SQL functions; holds no Stripe API keys. Stripe's webhook signing secret is
+// kept in Vault and handed only to the website's own server functions (Dec 22, 2026).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const supabase = createClient(
@@ -82,6 +83,14 @@ async function hold(body: Record<string, unknown>) {
   if (!email || !email.includes("@")) return json(400, { error: "Please add your email so we can send your receipt." });
   if (dates.length < 1) return json(400, { error: "Please choose at least one move day." });
 
+  try {
+    if (await tooManyHolds(requestId, email, dates.length)) {
+      return json(429, { error: "Booking is busy right now. Please try again in 30 minutes, or call us and Mason will book your day." });
+    }
+  } catch {
+    return json(502, { error: "Booking service is temporarily unavailable." });
+  }
+
   const access = [text(body.access, 300), text(body.parking, 300) && `Parking: ${text(body.parking, 300)}`]
     .filter(Boolean).join("; ");
   const notes = [
@@ -121,6 +130,58 @@ async function hold(body: Record<string, unknown>) {
     expiresAt: row.expires_at,
     stripeCheckoutSessionId: row.stripe_checkout_session_id || null,
   });
+}
+
+// The owner hears about every paid deposit once (owner app alert; owner_escalations' insert trigger sends the push).
+async function tellOwner(reservationId: string, amountCents: number) {
+  const { data: r, error: readError } = await supabase.from("booking_reservations")
+    .select("company_id, requested_dates, leads(name, phone)").eq("id", reservationId).maybeSingle();
+  if (!r) return console.error("a1-bookings owner alert: booking not readable", { code: readError?.code });
+  const lead = (Array.isArray(r.leads) ? r.leads[0] : r.leads) as { name?: string; phone?: string } | null;
+  const { error } = await supabase.from("owner_escalations").insert({
+    company_id: r.company_id,
+    reason: "owner_review_requested",
+    status: "open",
+    source_ref: `a1_deposit:${reservationId}`,
+    customer_summary: `Deposit paid: $${(amountCents / 100).toFixed(2)} from ${lead?.name || "a customer"}${lead?.phone ? ` (${lead.phone})` : ""}. Move day${r.requested_dates.length === 1 ? "" : "s"}: ${r.requested_dates.join(", ")}.`,
+  });
+  if (error) console.error("a1-bookings owner alert failed", { code: error.code });
+}
+
+// Stripe took the money but the booking could not be confirmed (its hold was cancelled or lapsed). The owner is told
+// once per payment, so he can rebook or refund; Stripe keeps retrying in case it was only a brief outage.
+async function tellOwnerUnmatched(reservationId: string, sessionId: string, amountCents: number) {
+  const { data: r } = await supabase.from("booking_reservations")
+    .select("company_id, requested_dates, status, leads(name, phone)").eq("id", reservationId).maybeSingle();
+  const { data: co } = r ? { data: { id: r.company_id } } : await supabase.from("companies").select("id").eq("website_slug", "a1-best-moving").maybeSingle();
+  if (!co) return console.error("a1-bookings unmatched payment: company not readable");
+  const lead = (Array.isArray(r?.leads) ? r?.leads[0] : r?.leads) as { name?: string; phone?: string } | null | undefined;
+  const { error } = await supabase.from("owner_escalations").insert({
+    company_id: co.id,
+    reason: "owner_review_requested",
+    status: "open",
+    source_ref: `a1_deposit_unmatched:${sessionId}`,
+    customer_summary: `[Deposit needs you] $${(amountCents / 100).toFixed(2)} was paid by ${lead?.name || "a customer"}${lead?.phone ? ` (${lead.phone})` : ""} after the date hold ended${r?.requested_dates?.length ? `: ${r.requested_dates.join(", ")}` : ""}. Please rebook the day or refund it in Stripe.`,
+  });
+  if (error && error.code !== "23505") console.error("a1-bookings unmatched alert failed", { code: error.code });
+}
+
+const MAX_OPEN_HOLDS = 10; // every customer together
+const MAX_OPEN_HOLDS_PER_EMAIL = 3;
+const MAX_HELD_DAYS = 28; // of the 120-day window, so unpaid holds can never fill the calendar
+
+// Unpaid holds block real dates, so only a few may be open at once.
+async function tooManyHolds(requestId: string, email: string, newDays: number): Promise<boolean> {
+  const { data, error } = await supabase.from("booking_reservations")
+    .select("id, requested_dates, leads(email)").eq("status", "payment_pending").gt("expires_at", new Date().toISOString())
+    .neq("public_request_id", requestId).limit(MAX_OPEN_HOLDS);
+  if (error) throw new Error("holds not readable");
+  const mine = (data || []).filter((r) => {
+    const l = (Array.isArray(r.leads) ? r.leads[0] : r.leads) as { email?: string } | null;
+    return (l?.email || "").toLowerCase() === email.toLowerCase();
+  }).length;
+  const heldDays = (data || []).reduce((n, r) => n + (r.requested_dates?.length || 0), 0);
+  return heldDays + newDays > MAX_HELD_DAYS || (data || []).length >= MAX_OPEN_HOLDS || mine >= MAX_OPEN_HOLDS_PER_EMAIL;
 }
 
 async function call(fn: string, args: Record<string, unknown>) {
@@ -183,7 +244,7 @@ Deno.serve(async (request) => {
       if (!eventId.startsWith("evt_") || !SESSION.test(sessionId) || !Number.isInteger(amount)) {
         return json(400, { error: "Invalid payment confirmation." });
       }
-      return call("confirm_a1_booking_payment", {
+      const { data, error } = await supabase.rpc("confirm_a1_booking_payment", {
         p_stripe_event_id: eventId,
         p_reservation_id: reservationId,
         p_checkout_session_id: sessionId,
@@ -191,6 +252,19 @@ Deno.serve(async (request) => {
         p_amount_cents: amount,
         p_currency: text(body.currency, 10).toLowerCase(),
       });
+      if (error) {
+        console.error("a1-bookings paid deposit not confirmed", { code: error.code });
+        // 22023 is the booking itself saying no (hold ended, or the day now belongs to someone else). Any other error
+        // may be a brief fault that Stripe's retry clears, so the owner is not told to rebook or refund for those.
+        if (error.code === "22023" || error.code === "P0002") {
+          await tellOwnerUnmatched(reservationId, sessionId, amount).catch(() => console.error("a1-bookings unmatched alert failed"));
+        }
+        return dbError(error);
+      }
+      const row = Array.isArray(data) ? data[0] : data;
+      // The payment is already saved, so a failed alert is logged and never makes Stripe send the payment again.
+      if (row?.newly_confirmed) await tellOwner(reservationId, amount).catch(() => console.error("a1-bookings owner alert failed"));
+      return json(200, { ok: true });
     }
     case "expire": {
       const eventId = text(body.eventId, 255);
@@ -215,6 +289,21 @@ Deno.serve(async (request) => {
         amountCents: row.amount_cents,
         currency: row.currency,
       });
+    }
+    case "setup_begin": {
+      const { data, error } = await supabase.rpc("a1_use_setup_token", { p_sha256: await sha256Hex(text(body.token, 200)) });
+      if (error) return dbError(error);
+      return data === true ? json(200, { ok: true }) : json(404, { error: "Not found." });
+    }
+    case "store_webhook_secret": {
+      const { data, error } = await supabase.rpc("a1_store_webhook_secret", { p_secret: text(body.secret, 300) });
+      if (error) return dbError(error);
+      return json(200, { stored: data === true });
+    }
+    case "webhook_secret": {
+      const { data, error } = await supabase.rpc("a1_webhook_secret");
+      if (error) return dbError(error);
+      return json(200, { secret: typeof data === "string" ? data : "" });
     }
     default:
       return json(400, { error: "Unknown operation." });

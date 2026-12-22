@@ -135,7 +135,7 @@ test("signed paid webhook sends only verified status to HURKL", async (t) => {
         payment_intent: "pi_a1_test",
         amount_total: 20000,
         currency: "usd",
-        metadata: { reservation_id: "5bd781c6-ad92-4f90-8944-25e9833aa8ba" },
+        metadata: { company_slug: "a1-best-moving", reservation_id: "5bd781c6-ad92-4f90-8944-25e9833aa8ba" },
       },
     },
   };
@@ -232,4 +232,17 @@ test("moves of 2 or 3 hours never open a deposit checkout (A-1 rule, Nov 29 2026
     assert.match((await response.json()).error, /no deposit/);
   }
   assert.equal(called, 0, "no hold and no Stripe call for a short move");
+});
+
+test("another payment on the same Stripe account is acknowledged and never sent to booking", async (t) => {
+  const originalFetch = globalThis.fetch, originalNetlify = globalThis.Netlify;
+  t.after(() => { globalThis.fetch = originalFetch; globalThis.Netlify = originalNetlify; });
+  setRuntimeEnv({ STRIPE_WEBHOOK_SECRET: "whsec_a1_test_secret", A1_BOOKING_INTEGRATION_SECRET: "integration-secret-that-is-at-least-32-characters" });
+  globalThis.fetch = async () => { throw new Error("must not be called"); };
+  const raw = JSON.stringify({ id: "evt_other", type: "checkout.session.completed", data: { object: { id: "cs_live_other", payment_status: "paid" } } });
+  const at = Math.floor(Date.now() / 1000);
+  const v1 = createHmac("sha256", "whsec_a1_test_secret").update(`${at}.${raw}`).digest("hex");
+  const res = await webhookHandler(new Request("https://a-1bestmoving.netlify.app/api/stripe/webhook", { method: "POST", headers: { "stripe-signature": `t=${at},v1=${v1}` }, body: raw }));
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).ignored, true);
 });

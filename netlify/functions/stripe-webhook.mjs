@@ -1,5 +1,6 @@
 import { callHurklBooking } from "./_shared/hurkl-bookings.mjs";
-import { json, runtimeEnv } from "./_shared/runtime.mjs";
+import { json } from "./_shared/runtime.mjs";
+import { webhookSigningSecret } from "./_shared/webhook-secret.mjs";
 import { verifyStripeWebhook } from "./_shared/stripe.mjs";
 
 function stringValue(value) {
@@ -8,7 +9,7 @@ function stringValue(value) {
 
 export default async function handler(request) {
   if (request.method !== "POST") return json(405, { error: "Method not allowed." });
-  const webhookSecret = runtimeEnv("STRIPE_WEBHOOK_SECRET");
+  const webhookSecret = await webhookSigningSecret();
   if (!webhookSecret) return json(503, { error: "Webhook is not configured." });
 
   const rawBody = await request.text();
@@ -29,6 +30,8 @@ export default async function handler(request) {
 
   const session = event.data.object;
   const metadata = session.metadata || {};
+  // Other payments on the same Stripe account (payment links, invoices) are not website deposits.
+  if (metadata.company_slug !== "a1-best-moving") return json(200, { received: true, ignored: true });
   const reservationId = stringValue(metadata.reservation_id);
   const sessionId = stringValue(session.id);
   if (!reservationId || !sessionId) {
