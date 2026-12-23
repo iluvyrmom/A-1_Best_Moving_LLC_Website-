@@ -12,8 +12,9 @@ const vm = require('node:vm');
 const mainPath = path.join(__dirname, '..', 'main.js');
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 
-/** Presses "send" on the quote form. `answers` holds the reply of each service, or 'down' for no connection. */
-async function sendMove(hours, answers, presses = 1) {
+/** Presses "send" on the quote form. `answers` holds the reply of each service, or 'down' for no connection.
+ *  `between` changes the form after the first press, as a customer correcting it would. */
+async function sendMove(hours, answers, presses = 1, between = {}) {
   const sent = [];
   let openedPage = '';
   const button = { disabled: false, textContent: 'Pay Deposit & Reserve' };
@@ -48,7 +49,7 @@ async function sendMove(hours, answers, presses = 1) {
   };
   vm.runInNewContext(fs.readFileSync(mainPath, 'utf8'), context, { filename: mainPath });
   for (const l of listeners.DOMContentLoaded || []) l();
-  for (let i = 0; i < presses; i += 1) { submit({ preventDefault() {} }); await settle(); }
+  for (let i = 0; i < presses; i += 1) { submit({ preventDefault() {} }); await settle(); Object.assign(fields, between); }
   return { services: sent.map((s) => s.service), sent, openedPage, message: message.textContent, button };
 }
 
@@ -58,8 +59,8 @@ for (const down of [503, 502, 'down']) {
     assert.deepEqual(r.services, ['backup', 'payment', 'request']);
     const request = JSON.parse(r.sent[2].body);
     assert.equal(request.name, 'Dana Test');
-    assert.match(request.notes, /DEPOSIT NOT PAID.*2027-01-10, 2027-01-11.*Piano/);
-    assert.match(r.message, /no deposit was taken and your days are not held yet/);
+    assert.match(request.notes, /NO DEPOSIT WITH THIS REQUEST.*Check Stripe.*2027-01-10, 2027-01-11.*Piano/);
+    assert.match(r.message, /no deposit came with this request and your days are not held yet/);
     assert.equal(r.button.disabled, true);
   });
 }
@@ -97,7 +98,18 @@ test('the backup copy leaves even when HURKL is down, and only once however ofte
   }
 });
 
-test('a backup copy that could not leave is tried again on the next press', async () => {
-  const r = await sendMove('2 hours', { backup: 'down', request: 502 }, 2);
-  assert.equal(r.services.filter((s) => s === 'backup').length, 2);
+test('a backup copy that could not leave, or was not accepted, is tried again on the next press', async () => {
+  for (const backup of ['down', 404, 429, 500]) {
+    const r = await sendMove('2 hours', { backup, request: 502 }, 2);
+    assert.deepEqual([backup, r.services.filter((s) => s === 'backup').length], [backup, 2]);
+  }
+});
+
+test('a corrected phone or day sends a new backup copy', async () => {
+  for (const between of [{ phone: '5035550199' }, { move_dates: '2027-01-12' }]) {
+    const r = await sendMove('2 hours', { request: 502 }, 2, between);
+    const copies = r.sent.filter((s) => s.service === 'backup').map((s) => new URLSearchParams(s.body));
+    assert.equal(copies.length, 2);
+    for (const [field, value] of Object.entries(between)) assert.equal(copies[1].get(field), value);
+  }
 });

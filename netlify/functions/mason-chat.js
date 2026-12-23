@@ -48,6 +48,7 @@ exports.handler = async (event) => {
     return json(400, { error: "conversationId is too long" });
   }
 
+  const visitor = event.headers?.["x-nf-client-connection-ip"];
   const targetUrl =
     (process.env.HURKL_MASON_CHAT_URL || DEFAULT_HURKL_MASON_URL).trim();
   const controller = new AbortController();
@@ -56,7 +57,11 @@ exports.handler = async (event) => {
   try {
     const response = await fetch(targetUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        // Whose chat it is, as Netlify saw it, so one person can't use up everybody's chats. HURKL keeps only a code of it.
+        ...(visitor ? { "x-visitor-ip": visitor } : {}),
+      },
       body: JSON.stringify({ conversationId, message }),
       signal: controller.signal,
     });

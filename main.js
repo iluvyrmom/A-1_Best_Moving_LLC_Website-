@@ -753,18 +753,23 @@ document.addEventListener('DOMContentLoaded', function () {
         paymentMessage.classList.remove('show', 'success');
       }
 
-      // The independent backup copy (Netlify Forms) goes first, once per request, so nothing is lost if HURKL or the
-      // payment page can't be reached. It is never the record: paid state comes only from Stripe's signed webhook.
+      // The independent backup copy (Netlify Forms) goes first, so nothing is lost if HURKL or the payment page can't be
+      // reached. It goes once for the same details: a corrected phone or day sends a new copy, and one that wasn't
+      // accepted is tried again. It is never the record: paid state comes only from Stripe's signed webhook.
       var saveBackup = function (state) {
-        if (sessionStorage.getItem('a1-backup-sent') === requestId + state) return;
-        sessionStorage.setItem('a1-backup-sent', requestId + state);
         data.set('payment_state', state);
+        var copy = new URLSearchParams(data).toString();
+        var mark = 0;
+        for (var i = 0; i < copy.length; i += 1) mark = (mark * 31 + copy.charCodeAt(i)) | 0;
+        if (sessionStorage.getItem('a1-backup-sent') === String(mark)) return;
         fetch('/quote', {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams(data).toString(),
+          body: copy,
           keepalive: true
-        }).catch(function () { sessionStorage.removeItem('a1-backup-sent'); });
+        }).then(function (response) {
+          if (response.ok) sessionStorage.setItem('a1-backup-sent', String(mark));
+        }).catch(function () { /* not marked as sent, so the next press tries again */ });
       };
 
       // Sends the move in as a request, with no payment. Used for 2-3 hour moves, and for longer ones whenever the
@@ -776,7 +781,7 @@ document.addEventListener('DOMContentLoaded', function () {
           from: data.get('from'), to: data.get('to'), move_date: moveDates[0] || '',
           preferred_time: data.get('preferred_time'), crew_size: data.get('crew_size'),
           hours_requested: data.get('hours_requested'), access: data.get('access'), parking: data.get('parking'),
-          notes: [paymentWasDown ? 'DEPOSIT NOT PAID: the payment page was unavailable. Days are not held.' : '',
+          notes: [paymentWasDown ? 'NO DEPOSIT WITH THIS REQUEST: the payment page did not open. Days are not held. Check Stripe before asking for a deposit.' : '',
             moveDates.length > 1 ? 'Requested move days: ' + moveDates.join(', ') : '', data.get('notes') || ''].filter(Boolean).join('; ')
         };
         fetch('/.netlify/functions/submit-lead', {
@@ -795,7 +800,7 @@ document.addEventListener('DOMContentLoaded', function () {
             var first = String(data.get('name') || '').trim().split(' ')[0];
             if (paymentMessage) {
               paymentMessage.textContent = 'Thank you' + (first ? ', ' + first : '') + '! Your request is in. ' + (paymentWasDown
-                ? 'Our payment page is unavailable right now, so no deposit was taken and your days are not held yet. A-1 will contact you to confirm them.'
+                ? 'Our payment page did not open, so no deposit came with this request and your days are not held yet. A-1 will contact you to confirm them.'
                 : 'Mason will confirm your day and crew with you shortly.');
               paymentMessage.classList.add('show', 'success');
               paymentMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });

@@ -60,6 +60,10 @@ exports.handler = async (event) => {
       console.error("HURKL lead intake rejected A-1 website request", {
         status: response.status,
       });
+      // 429: HURKL is turning requests away because the form is being flooded. Trying again won't help; calling will.
+      if (response.status === 429) {
+        return json(429, { error: "We are getting more requests than usual right now. Please call us at 971-777-6660." });
+      }
       return json(502, {
         error: "Your request did not go through. Please try again in a moment, or tell Mason in the chat.",
       });
