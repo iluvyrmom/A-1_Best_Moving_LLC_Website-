@@ -386,6 +386,7 @@
     [/^(.*) · (Morning|Afternoon|Flexible)$/, function (m) { return (translate(m[1]) || months(m[1])) + ' · ' + ES[m[2]]; }],
     [/^(Ground floor|Stairs|Elevator|—) · (Available|Tight|Not sure)$/, function (m) { return (ES[m[1]] || m[1]) + ' · ' + ES[m[2]]; }],
     [/^Selected: (.*)$/, function (m) { return 'Seleccionado: ' + months(m[1]); }],
+    [/^Thank you(, (.+))?! Your request is in\. Our payment page is unavailable right now, so no deposit was taken and your days are not held yet\. A-1 will contact you to confirm them\.$/, function (m) { return '¡Gracias' + (m[2] ? ', ' + m[2] : '') + '! Recibimos su solicitud. Nuestra página de pago no está disponible en este momento, así que no se cobró ningún depósito y sus días aún no están reservados. A-1 se comunicará con usted para confirmarlos.'; }],
     [/^Thank you(, (.+))?! Your request is in\. Mason will confirm your day and crew with you shortly\.$/, function (m) { return '¡Gracias' + (m[2] ? ', ' + m[2] : '') + '! Recibimos su solicitud. Mason confirmará pronto con usted el día y el equipo.'; }],
     [/^Move days?: (.*)$/, function (m) { return (m[0].indexOf('Move days') === 0 ? 'Días de mudanza: ' : 'Día de mudanza: ') + months(m[1]); }],
     [/^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/, function (m) { return months(m[1]) + ' de ' + m[2]; }],

@@ -753,15 +753,31 @@ document.addEventListener('DOMContentLoaded', function () {
         paymentMessage.classList.remove('show', 'success');
       }
 
-      // A-1 rule (Josh, Nov 29 2026): 2-3 hour moves need no deposit, so they go in as a request.
-      if ((parseInt(String(data.get('hours_requested') || ''), 10) || 0) < 4) {
+      // The independent backup copy (Netlify Forms) goes first, once per request, so nothing is lost if HURKL or the
+      // payment page can't be reached. It is never the record: paid state comes only from Stripe's signed webhook.
+      var saveBackup = function (state) {
+        if (sessionStorage.getItem('a1-backup-sent') === requestId + state) return;
+        sessionStorage.setItem('a1-backup-sent', requestId + state);
+        data.set('payment_state', state);
+        fetch('/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(data).toString(),
+          keepalive: true
+        }).catch(function () { sessionStorage.removeItem('a1-backup-sent'); });
+      };
+
+      // Sends the move in as a request, with no payment. Used for 2-3 hour moves, and for longer ones whenever the
+      // deposit page can't be opened, so the customer's request always reaches A-1.
+      var sendRequest = function (paymentWasDown) {
         if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending your request…'; }
         var requestBody = {
           name: data.get('name'), phone: data.get('phone'), email: data.get('email'),
           from: data.get('from'), to: data.get('to'), move_date: moveDates[0] || '',
           preferred_time: data.get('preferred_time'), crew_size: data.get('crew_size'),
           hours_requested: data.get('hours_requested'), access: data.get('access'), parking: data.get('parking'),
-          notes: [moveDates.length > 1 ? 'Requested move days: ' + moveDates.join(', ') : '', data.get('notes') || ''].filter(Boolean).join('; ')
+          notes: [paymentWasDown ? 'DEPOSIT NOT PAID: the payment page was unavailable. Days are not held.' : '',
+            moveDates.length > 1 ? 'Requested move days: ' + moveDates.join(', ') : '', data.get('notes') || ''].filter(Boolean).join('; ')
         };
         fetch('/.netlify/functions/submit-lead', {
           method: 'POST',
@@ -775,17 +791,12 @@ document.addEventListener('DOMContentLoaded', function () {
             });
           })
           .then(function () {
-            data.set('payment_state', 'request_no_deposit');
-            fetch('/quote', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-              body: new URLSearchParams(data).toString(),
-              keepalive: true
-            }).catch(function () {});
             sessionStorage.removeItem('a1-booking-request-id');
             var first = String(data.get('name') || '').trim().split(' ')[0];
             if (paymentMessage) {
-              paymentMessage.textContent = 'Thank you' + (first ? ', ' + first : '') + '! Your request is in. Mason will confirm your day and crew with you shortly.';
+              paymentMessage.textContent = 'Thank you' + (first ? ', ' + first : '') + '! Your request is in. ' + (paymentWasDown
+                ? 'Our payment page is unavailable right now, so no deposit was taken and your days are not held yet. A-1 will contact you to confirm them.'
+                : 'Mason will confirm your day and crew with you shortly.');
               paymentMessage.classList.add('show', 'success');
               paymentMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
@@ -799,9 +810,16 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = originalLabel; }
           });
+      };
+
+      // A-1 rule (Josh, Nov 29 2026): 2-3 hour moves need no deposit, so they go in as a request.
+      if ((parseInt(String(data.get('hours_requested') || ''), 10) || 0) < 4) {
+        saveBackup('request_no_deposit');
+        sendRequest(false);
         return;
       }
 
+      saveBackup('checkout_started');
       if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Opening secure checkout…'; }
 
       fetch('/api/create-checkout-session', {
@@ -821,19 +839,14 @@ document.addEventListener('DOMContentLoaded', function () {
         })
         .then(function (body) {
           if (!body.checkoutUrl) throw new Error('Secure payment could not be opened.');
-
-          // Netlify Forms keeps a non-authoritative checkout-started backup.
-          // Paid/confirmed state comes only from Stripe's signed webhook.
-          fetch('/quote', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams(data).toString(),
-            keepalive: true
-          }).catch(function () {});
           window.location.assign(body.checkoutUrl);
         })
         .catch(function (error) {
-          if (error && error.status === 409) {
+          // The payment page is down (not a problem with what they typed, and not a day that is already taken):
+          // the move still goes in, as a request.
+          if (!error || !error.status || error.status >= 500) { sendRequest(true); return; }
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = originalLabel; }
+          if (error.status === 409) {
             sessionStorage.removeItem('a1-booking-request-id');
           }
           if (paymentMessage) {
@@ -843,9 +856,6 @@ document.addEventListener('DOMContentLoaded', function () {
             paymentMessage.classList.add('show');
             paymentMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
-        })
-        .finally(function () {
-          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = originalLabel; }
         });
     });
   }
